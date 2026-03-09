@@ -9,7 +9,7 @@
 
     <div class="container body-content">
         <h3>Edit Product</h3>
-        <form th:action="@{/products/edit}" th:object="${product}" method="post" class="form"
+        <form th:action="@{/products/save}" th:object="${product}" method="post" class="form"
             enctype="multipart/form-data">
             <input type="hidden" th:field="*{id}">
             <div class="form-group mb-3">

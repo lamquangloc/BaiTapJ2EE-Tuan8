@@ -8,7 +8,7 @@
     <nav th:replace="~{_layout :: navbar}"></nav>
 
     <div class="container body-content">
-        <a th:href="@{/products/create}" class="btn btn-primary mb-3">Create New Product</a>
+        <a th:href="@{/products/add}" class="btn btn-primary mb-3">Create New Product</a>
         <table class="table table-striped">
             <thead>
                 <tr>
@@ -21,7 +21,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr th:each="product : ${listproduct}">
+                <tr th:each="product : ${products}">
                     <th scope="row" th:text="${product.id}"></th>
                     <td th:text="${product.name}"></td>
                     <td th:text="${product.price}"></td>

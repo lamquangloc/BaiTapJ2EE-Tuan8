@@ -1,25 +1,43 @@
 package lamquangloc.baitapValidation.service;
 
 import lamquangloc.baitapValidation.model.Category;
+import lamquangloc.baitapValidation.repository.CategoryRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import jakarta.annotation.PostConstruct;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class CategoryService {
-    List<Category> listCategory = new ArrayList<>(List.of(
-            new Category(1, "Điện thoại"),
-            new Category(2, "Laptop")));
+    @Autowired
+    private CategoryRepository categoryRepository;
 
-    public List<Category> getAll() {
-        return listCategory;
+    public List<Category> getAllCategories() {
+        return categoryRepository.findAll();
     }
 
-    public Category get(int id) {
-        return listCategory.stream()
-                .filter(c -> c.getId() == id)
-                .findFirst()
-                .orElse(null);
+    public void saveCategory(Category category) {
+        categoryRepository.save(category);
+    }
+
+    public Category getCategoryById(Integer id) {
+        return categoryRepository.findById(id).orElse(null);
+    }
+
+    public void deleteCategory(Integer id) {
+        categoryRepository.deleteById(id);
+    }
+
+    @PostConstruct
+    public void init() {
+        if (categoryRepository.count() == 0) {
+            Category c1 = new Category();
+            c1.setName("Điện thoại");
+            Category c2 = new Category();
+            c2.setName("Laptop");
+            categoryRepository.save(c1);
+            categoryRepository.save(c2);
+        }
     }
 }

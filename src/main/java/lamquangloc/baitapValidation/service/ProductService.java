@@ -1,6 +1,9 @@
 package lamquangloc.baitapValidation.service;
 
 import lamquangloc.baitapValidation.model.Product;
+import lamquangloc.baitapValidation.repository.CategoryRepository;
+import lamquangloc.baitapValidation.repository.ProductRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -9,49 +12,33 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 @Service
 public class ProductService {
-    List<Product> listProduct = new ArrayList<>();
+    @Autowired
+    private ProductRepository productRepository;
+    @Autowired
+    private CategoryRepository categoryRepository;
 
-    public List<Product> getAll() {
-        return listProduct;
+    public List<Product> getAllProducts() {
+        return productRepository.findAll();
     }
 
-    public Product get(int id) {
-        return listProduct.stream()
-                .filter(p -> p.getId() == id)
-                .findFirst()
-                .orElse(null);
+    public void saveProduct(Product product) {
+        productRepository.save(product);
     }
 
-    public void add(Product newProduct) {
-        int maxId = listProduct.stream()
-                .mapToInt(Product::getId)
-                .max()
-                .orElse(0);
-        newProduct.setId(maxId + 1);
-        listProduct.add(newProduct);
+    public Product getProductById(int id) {
+        return productRepository.findById((long) id).orElse(null);
     }
 
-    public void update(Product editProduct) {
-        Product find = get(editProduct.getId());
-        if (find != null) {
-            find.setPrice(editProduct.getPrice());
-            find.setName(editProduct.getName());
-            find.setCategory(editProduct.getCategory());
-            if (editProduct.getImage() != null)
-                find.setImage(editProduct.getImage());
-        }
+    public void deleteProduct(int id) {
+        productRepository.deleteById((long) id);
     }
 
-    public void delete(int id) {
-        listProduct.removeIf(p -> p.getId() == id);
-    }
-
+    // Kept from original to support image assignments visually
     public void updateImage(Product newProduct, MultipartFile imageProduct) {
         if (imageProduct == null || imageProduct.isEmpty()) {
             return;
