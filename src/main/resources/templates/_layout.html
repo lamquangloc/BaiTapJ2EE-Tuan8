@@ -11,14 +11,16 @@
 
 <body>
     <nav th:fragment="navbar" class="navbar bg-dark border-bottom border-body" data-bs-theme="dark">
-        <div style="padding-left: 40px">
-            <a class="navbar-brand" th:href="@{/products}">Home</a>
-            <a class="navbar-brand" th:href="@{/products/create}">Products</a>
+        <div class="container-fluid px-4">
+            <div>
+                <a class="navbar-brand" th:href="@{/products}">Product Manager</a>
+            </div>
+            <div class="d-flex align-items-center gap-2 text-light">
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button class="btn btn-outline-light btn-sm" type="submit">Đăng xuất</button>
+                </form>
+            </div>
         </div>
-        <form class="d-flex" role="search" th:action="@{/home/search}" th:method="get">
-            <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
-            <button class="btn btn-outline-success" type="submit">Search</button>
-        </form>
     </nav>
 
     <div th:fragment="footer" class="card-footer text-center">

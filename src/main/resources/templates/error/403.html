@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{_layout :: head}">
+</head>
+
+<body>
+    <nav th:replace="~{_layout :: navbar}"></nav>
+
+    <div class="container py-5 text-center">
+        <h2 class="text-danger mb-3">403 - Không có quyền truy cập</h2>
+        <p>Bạn không có quyền thực hiện chức năng này.</p>
+        <a class="btn btn-primary" th:href="@{/products}">Quay lại danh sách sản phẩm</a>
+    </div>
+
+    <div th:replace="~{_layout :: footer}"></div>
+</body>
+
+</html>

@@ -31,7 +31,9 @@
                     <td th:text="${product.category != null ? product.category.name : ''}"></td>
                     <td>
                         <a th:href="@{/products/edit/{id}(id=${product.id})}" class="btn btn-secondary">Edit</a>
-                        <a th:href="@{/products/delete/{id}(id=${product.id})}" class="btn btn-danger">Delete</a>
+                        <form th:action="@{/products/delete/{id}(id=${product.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
                     </td>
                 </tr>
             </tbody>
