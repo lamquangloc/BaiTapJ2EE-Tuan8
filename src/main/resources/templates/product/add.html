@@ -4,35 +4,42 @@
 <head th:replace="~{_layout :: head}">
 </head>
 
-<body>
+<body class="app-page">
     <nav th:replace="~{_layout :: navbar}"></nav>
 
-    <div class="container body-content">
-        <h3>Create Product</h3>
-        <form th:action="@{/products/save}" th:object="${product}" method="post" class="form"
-            enctype="multipart/form-data">
+    <div class="container app-shell page-wrap">
+        <div class="surface p-4">
+            <h3 class="page-title mb-1">Them san pham moi</h3>
+            <p class="page-subtitle mb-4">Nhap thong tin day du de san pham hien thi toi uu tren danh sach.</p>
+
+            <form th:action="@{/products/save}" th:object="${product}" method="post" class="form"
+                enctype="multipart/form-data">
             <div class="form-group mb-3">
-                <label for="name">Name</label>
-                <input class="form-control" type="text" th:field="*{name}" id="name" placeholder="product Name">
+                <label for="name">Ten san pham</label>
+                <input class="form-control" type="text" th:field="*{name}" id="name" placeholder="Nhap ten san pham">
                 <div class="alert alert-warning mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
             </div>
             <div class="form-group mb-3">
-                <label for="price">Price:</label>
+                <label for="price">Gia</label>
                 <input class="form-control" type="number" th:field="*{price}" id="price" placeholder="0">
                 <div class="alert alert-warning mt-1" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
             </div>
             <div class="form-group mb-3">
-                <label for="image">Image:</label>
+                <label for="image">Hinh anh</label>
                 <input class="form-control" type="file" id="image" name="imageProduct" accept="image/png,image/jpeg">
             </div>
             <div class="form-group mb-3">
-                <label for="category" class="form-label">Category:</label>
+                <label for="category" class="form-label">Danh muc</label>
                 <select th:field="*{category.id}" class="form-control" id="category">
                     <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
                 </select>
             </div>
-            <input type="submit" class="btn btn-success" value="Add Product">
-        </form>
+            <div class="d-flex gap-2">
+                <input type="submit" class="btn btn-success" value="Luu san pham">
+                <a th:href="@{/products}" class="btn btn-outline-secondary">Quay lai</a>
+            </div>
+            </form>
+        </div>
     </div>
 
     <div th:replace="~{_layout :: footer}"></div>

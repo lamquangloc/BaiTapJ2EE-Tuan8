@@ -4,39 +4,40 @@
 <head th:replace="~{_layout :: head}">
 </head>
 
-<body class="bg-light">
-    <div class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-4">
-                <div class="card shadow-sm">
-                    <div class="card-body p-4">
-                        <h3 class="text-center mb-4">Đăng nhập</h3>
-
-                        <div class="alert alert-danger" th:if="${param.error}">
-                            Sai tên đăng nhập hoặc mật khẩu.
-                        </div>
-                        <div class="alert alert-success" th:if="${param.logout}">
-                            Bạn đã đăng xuất thành công.
-                        </div>
-
-                        <form th:action="@{/login}" method="post">
-                            <div class="mb-3">
-                                <label for="username" class="form-label">Tên đăng nhập</label>
-                                <input id="username" name="username" type="text" class="form-control" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="password" class="form-label">Mật khẩu</label>
-                                <input id="password" name="password" type="password" class="form-control" required>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
-                        </form>
-
-                        <hr>
-                        <p class="mb-1"><strong>Tài khoản mẫu:</strong></p>
-                        <p class="mb-0">ADMIN: admin / admin123</p>
-                        <p class="mb-0">USER: user / 123456</p>
-                    </div>
+<body class="app-login">
+    <div class="login-wrap">
+        <div class="login-shell">
+            <div class="login-left">
+                <h2>Nova Market</h2>
+                <p>He thong quan ly san pham va don hang thong minh cho user va admin.</p>
+                <div class="login-creds">
+                    <p class="mb-1"><strong>Tai khoan mau</strong></p>
+                    <p class="mb-1">ADMIN: admin / admin123</p>
+                    <p class="mb-0">USER: user / 123456</p>
                 </div>
+            </div>
+
+            <div class="login-right">
+                <h3 class="title">Dang nhap he thong</h3>
+
+                <div class="alert alert-danger" th:if="${param.error}">
+                    Sai ten dang nhap hoac mat khau.
+                </div>
+                <div class="alert alert-success" th:if="${param.logout}">
+                    Ban da dang xuat thanh cong.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Ten dang nhap</label>
+                        <input id="username" name="username" type="text" class="form-control" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Mat khau</label>
+                        <input id="password" name="password" type="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Dang nhap</button>
+                </form>
             </div>
         </div>
     </div>

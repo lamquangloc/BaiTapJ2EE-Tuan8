@@ -32,6 +32,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/products/save", "/products/delete/**").hasRole("ADMIN")
                 .requestMatchers("/products/add", "/products/edit/**").hasRole("ADMIN")
                 .requestMatchers("/products/**").hasAnyRole("ADMIN", "USER")
+                .requestMatchers("/orders/**").hasAnyRole("ADMIN", "USER")
                 .requestMatchers("/home").authenticated()
                 .requestMatchers("/").authenticated()
                 .anyRequest().authenticated()

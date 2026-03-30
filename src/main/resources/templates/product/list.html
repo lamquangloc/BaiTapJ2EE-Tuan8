@@ -4,40 +4,102 @@
 <head th:replace="~{_layout :: head}">
 </head>
 
-<body>
+<body class="app-page">
     <nav th:replace="~{_layout :: navbar}"></nav>
 
-    <div class="container body-content">
-        <a th:href="@{/products/add}" class="btn btn-primary mb-3">Create New Product</a>
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Price</th>
-                    <th scope="col">Image</th>
-                    <th scope="col">Category Name</th>
-                    <th scope="col"></th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="product : ${products}">
-                    <th scope="row" th:text="${product.id}"></th>
-                    <td th:text="${product.name}"></td>
-                    <td th:text="${product.price}"></td>
-                    <td>
-                        <img height="120" width="150" th:src="@{/images/} + ${product.image}" alt="Product Image">
-                    </td>
-                    <td th:text="${product.category != null ? product.category.name : ''}"></td>
-                    <td>
-                        <a th:href="@{/products/edit/{id}(id=${product.id})}" class="btn btn-secondary">Edit</a>
-                        <form th:action="@{/products/delete/{id}(id=${product.id})}" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-danger">Delete</button>
-                        </form>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <div class="container app-shell page-wrap">
+        <div class="surface-soft p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                <div>
+                    <h2 class="page-title">Danh sach san pham</h2>
+                    <p class="page-subtitle">Tim kiem, loc, sap xep va quan ly san pham nhanh gon.</p>
+                </div>
+                <a th:if="${isAdmin}" th:href="@{/products/add}" class="btn btn-accent">Them san pham</a>
+            </div>
+
+            <form th:action="@{/products}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Từ khóa</label>
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}" placeholder="Nhập tên sản phẩm">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Category</label>
+                    <select class="form-select" name="categoryId">
+                        <option value="">Tất cả</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${categoryId != null && categoryId == cat.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Sắp xếp</label>
+                    <select class="form-select" name="sort">
+                        <option value="" th:selected="${sort == null || sort.isEmpty()}">Mặc định</option>
+                        <option value="priceAsc" th:selected="${sort == 'priceAsc'}">Giá tăng dần</option>
+                        <option value="priceDesc" th:selected="${sort == 'priceDesc'}">Giá giảm dần</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary">Lọc</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="surface p-3">
+            <div th:if="${#lists.isEmpty(products)}" class="alert alert-info mb-0">
+                Khong tim thay san pham nao phu hop.
+            </div>
+
+            <table th:if="${!#lists.isEmpty(products)}" class="table app-table table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Ten</th>
+                        <th scope="col">Gia</th>
+                        <th scope="col">Hinh anh</th>
+                        <th scope="col">Danh muc</th>
+                        <th scope="col">Thao tac</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="product : ${products}">
+                        <th scope="row" th:text="${product.id}"></th>
+                        <td th:text="${product.name}"></td>
+                        <td th:text="${product.price}"></td>
+                        <td>
+                            <img class="product-image" th:src="@{/images/} + ${product.image}" alt="Product Image">
+                        </td>
+                        <td th:text="${product.category != null ? product.category.name : ''}"></td>
+                        <td>
+                            <div class="actions-wrap">
+                                <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post" class="m-0">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn btn-success btn-sm">Them vao gio</button>
+                                </form>
+                                <a th:if="${isAdmin}" th:href="@{/products/edit/{id}(id=${product.id})}" class="btn btn-secondary btn-sm">Sua</a>
+                                <form th:if="${isAdmin}" th:action="@{/products/delete/{id}(id=${product.id})}" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-danger btn-sm">Xoa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <nav th:if="${totalPages > 0}" class="pager">
+            <ul class="pagination justify-content-end gap-1">
+                <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/products(page=${currentPage - 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}">Previous</a>
+                </li>
+                <li class="page-item active">
+                    <span class="page-link" th:text="${currentPage + 1} + ' / ' + ${totalPages}"></span>
+                </li>
+                <li class="page-item" th:classappend="${currentPage + 1 >= totalPages ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/products(page=${currentPage + 1}, keyword=${keyword}, categoryId=${categoryId}, sort=${sort})}">Next</a>
+                </li>
+            </ul>
+        </nav>
     </div>
 
     <div th:replace="~{_layout :: footer}"></div>

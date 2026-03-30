@@ -4,13 +4,16 @@
 <head th:replace="~{_layout :: head}">
 </head>
 
-<body>
+<body class="app-page">
     <nav th:replace="~{_layout :: navbar}"></nav>
 
-    <div class="container py-5 text-center">
-        <h2 class="text-danger mb-3">403 - Không có quyền truy cập</h2>
-        <p>Bạn không có quyền thực hiện chức năng này.</p>
-        <a class="btn btn-primary" th:href="@{/products}">Quay lại danh sách sản phẩm</a>
+    <div class="container app-shell page-wrap">
+        <div class="surface p-5 text-center deny-wrap">
+            <div class="deny-code mb-2">403</div>
+            <h2 class="page-title mb-2">Không có quyền truy cập</h2>
+            <p class="page-subtitle mb-4">Bạn không có quyền thực hiện chức năng này. Vui lòng quay lại khu vực phù hợp với tài khoản hiện tại.</p>
+            <a class="btn btn-primary" th:href="@{/products}">Quay lại danh sách sản phẩm</a>
+        </div>
     </div>
 
     <div th:replace="~{_layout :: footer}"></div>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{_layout :: head}">
+</head>
+
+<body class="app-page">
+    <nav th:replace="~{_layout :: navbar}"></nav>
+
+    <div class="container app-shell page-wrap">
+        <div class="surface p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <h3 class="page-title mb-1">Giỏ hàng của bạn</h3>
+                    <p class="page-subtitle">Cập nhật số lượng hoặc thanh toán ngay khi đã sẵn sàng.</p>
+                </div>
+                <a th:href="@{/products}" class="btn btn-outline-secondary">Tiếp tục mua sắm</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(cartItems)}" class="empty-state text-center py-5">
+                <h5 class="mb-2">Giỏ hàng đang trống</h5>
+                <p class="text-muted mb-3">Thêm vài sản phẩm để bắt đầu đơn hàng mới.</p>
+                <a th:href="@{/products}" class="btn btn-primary">Xem sản phẩm</a>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(cartItems)}" class="table-responsive">
+                <table class="table app-table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tên</th>
+                            <th>Giá</th>
+                            <th>Số lượng</th>
+                            <th>Tổng tiền</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${cartItems}">
+                            <td th:text="${item.productName}"></td>
+                            <td class="fw-semibold" th:text="${item.price}"></td>
+                            <td>
+                                <form th:action="@{/cart/update/{id}(id=${item.productId})}" method="post" class="d-flex gap-2">
+                                    <input type="number" min="1" name="quantity" th:value="${item.quantity}" class="form-control quantity-input">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Cập nhật</button>
+                                </form>
+                            </td>
+                            <td class="fw-semibold" th:text="${item.total}"></td>
+                            <td class="text-end">
+                                <form th:action="@{/cart/remove/{id}(id=${item.productId})}" method="post">
+                                    <button class="btn btn-outline-danger btn-sm" type="submit">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(cartItems)}" class="cart-summary d-flex justify-content-between align-items-center mt-3">
+                <h5 class="mb-0">Tổng cộng: <span class="text-primary" th:text="${grandTotal}"></span></h5>
+                <form th:action="@{/cart/checkout}" method="post">
+                    <button class="btn btn-accent" type="submit">Đặt hàng</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{_layout :: footer}"></div>
+</body>
+
+</html>

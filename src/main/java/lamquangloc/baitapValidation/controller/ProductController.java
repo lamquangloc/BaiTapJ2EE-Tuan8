@@ -5,7 +5,9 @@ import lamquangloc.baitapValidation.model.Category;
 import lamquangloc.baitapValidation.model.Product;
 import lamquangloc.baitapValidation.service.CategoryService;
 import lamquangloc.baitapValidation.service.ProductService;
+import org.springframework.data.domain.Page;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,8 +18,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 
 @Controller
 @RequestMapping("/products")
@@ -30,9 +30,28 @@ public class ProductController {
     private CategoryService categoryService;
 
     @GetMapping
-    public String listProducts(Model model) {
-        List<Product> productList = productService.getAllProducts();
-        model.addAttribute("products", productList);
+    public String listProducts(
+        @RequestParam(defaultValue = "") String keyword,
+        @RequestParam(required = false) Integer categoryId,
+        @RequestParam(defaultValue = "") String sort,
+        @RequestParam(defaultValue = "0") int page,
+        Model model,
+        Authentication authentication
+    ) {
+        int pageSize = 5;
+        Page<Product> productPage = productService.getProducts(keyword, categoryId, page, pageSize, sort);
+
+        boolean isAdmin = authentication != null
+            && authentication.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+
+        model.addAttribute("products", productPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", productPage.getTotalPages());
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("categoryId", categoryId);
+        model.addAttribute("sort", sort);
+        model.addAttribute("categories", categoryService.getAllCategories());
+        model.addAttribute("isAdmin", isAdmin);
         return "product/list"; // list.html trong templates/product
     }
 

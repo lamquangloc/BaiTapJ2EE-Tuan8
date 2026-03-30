@@ -3,6 +3,10 @@ package lamquangloc.baitapValidation.service;
 import lamquangloc.baitapValidation.model.Product;
 import lamquangloc.baitapValidation.repository.CategoryRepository;
 import lamquangloc.baitapValidation.repository.ProductRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -26,12 +30,39 @@ public class ProductService {
         return productRepository.findAll();
     }
 
+    public Page<Product> getProducts(String keyword, Integer categoryId, int page, int size, String sort) {
+        Sort sortBy = Sort.by("id").ascending();
+        if ("priceAsc".equalsIgnoreCase(sort)) {
+            sortBy = Sort.by("price").ascending();
+        } else if ("priceDesc".equalsIgnoreCase(sort)) {
+            sortBy = Sort.by("price").descending();
+        }
+
+        Pageable pageable = PageRequest.of(page, size, sortBy);
+        String safeKeyword = keyword == null ? "" : keyword.trim();
+
+        if (!safeKeyword.isEmpty() && categoryId != null) {
+            return productRepository.findByNameContainingIgnoreCaseAndCategory_Id(safeKeyword, categoryId, pageable);
+        }
+        if (!safeKeyword.isEmpty()) {
+            return productRepository.findByNameContainingIgnoreCase(safeKeyword, pageable);
+        }
+        if (categoryId != null) {
+            return productRepository.findByCategory_Id(categoryId, pageable);
+        }
+        return productRepository.findAll(pageable);
+    }
+
     public void saveProduct(Product product) {
         productRepository.save(product);
     }
 
     public Product getProductById(int id) {
         return productRepository.findById((long) id).orElse(null);
+    }
+
+    public Product getProductById(Long id) {
+        return productRepository.findById(id).orElse(null);
     }
 
     public void deleteProduct(int id) {
